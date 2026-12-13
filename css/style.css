@@ -1,0 +1,95 @@
+:root {
+  --bg: #f7f9fc;
+  --text: #0f172a;
+  --muted: #56637a;
+  --accent: #2563eb;
+  --accent-2: #7c3aed;
+  --card: #ffffff;
+  --border: #e5e9f2;
+  --radius: 16px;
+  --maxw: 1000px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+header.site {
+  position: sticky; top: 0; z-index: 10;
+  backdrop-filter: blur(10px);
+  background: rgba(247, 249, 252, 0.82);
+  border-bottom: 1px solid var(--border);
+}
+.nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+.nav .brand { font-weight: 700; font-size: 18px; }
+.nav .links a { color: var(--muted); margin-left: 22px; font-size: 15px; }
+.nav .links a:hover { color: var(--text); }
+
+.hero {
+  padding: 76px 0 56px;
+  background:
+    radial-gradient(1200px 400px at 15% -10%, rgba(37, 99, 235, 0.12), transparent),
+    radial-gradient(900px 400px at 95% 0%, rgba(124, 58, 237, 0.12), transparent);
+}
+.hero h1 { font-size: 44px; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.5px; }
+.hero p.lead { font-size: 18px; color: var(--muted); max-width: 740px; margin: 0 0 10px; }
+.hero .meta { color: var(--muted); font-size: 15px; margin-top: 8px; }
+
+.section { padding: 56px 0; }
+.section h2 { font-size: 26px; margin: 0 0 24px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 24px; display: flex; flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1); }
+.thumb {
+  height: 150px; border-radius: 12px; margin-bottom: 18px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 15px; letter-spacing: 1px; text-align: center;
+}
+.thumb.alt { background: linear-gradient(135deg, #0ea5e9, #22c55e); }
+.thumb.soon { background: repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 12px, #e2e8f0 12px, #e2e8f0 24px); color: #64748b; }
+.card h3 { margin: 0 0 8px; font-size: 20px; }
+.card p { color: var(--muted); margin: 0 0 16px; flex: 1; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.tag { font-size: 12px; background: #eef2ff; color: #3730a3; padding: 4px 10px; border-radius: 999px; }
+.card .more { font-weight: 600; }
+
+footer { border-top: 1px solid var(--border); padding: 32px 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- project detail page ---------- */
+.backlink { display: inline-block; margin-bottom: 4px; color: var(--muted); }
+.proj-hero { padding: 60px 0 24px; }
+.proj-hero h1 { font-size: 38px; margin: 0 0 12px; letter-spacing: -0.5px; }
+.proj-hero .one-liner { font-size: 19px; color: var(--muted); max-width: 780px; }
+.proj-meta { color: var(--muted); font-size: 14px; margin-top: 18px; }
+.proj-meta span { display: inline-block; margin-right: 20px; }
+h2.sec { font-size: 24px; margin: 40px 0 14px; }
+pre.arch {
+  background: #0f172a; color: #e2e8f0; padding: 20px; border-radius: 12px;
+  overflow: auto; font-size: 13px; line-height: 1.5;
+}
+table.dec { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+table.dec th, table.dec td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+table.dec th { background: #f1f5f9; }
+ul.clean { margin: 8px 0; padding-left: 22px; }
+.links a { display: inline-block; margin-right: 18px; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .hero h1 { font-size: 32px; }
+  .proj-hero h1 { font-size: 30px; }
+  .nav .links a { margin-left: 14px; }
+}

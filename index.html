@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yin Hechen · Music Technology Portfolio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand">Yin Hechen</div>
+      <nav class="links">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Music Technology Portfolio</h1>
+      <p class="lead">
+        I build systems that connect sound, machine learning, and human interaction —
+        from controllable music generation to audio analysis.
+      </p>
+      <p class="meta">Generative audio · Music information retrieval · Human–AI creative tools</p>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <h2>Projects</h2>
+      <div class="grid">
+
+        <!-- ===== Project card: copy this block to add a new project ===== -->
+        <article class="card">
+          <div class="thumb">IMAGE → MUSIC</div>
+          <h3>Image → Music Generator</h3>
+          <p>
+            An interactive web app that turns an image plus musical parameters
+            (tempo, mood, genre, instruments) into music, with an optional
+            tempo-lock stage that enforces the requested BPM.
+          </p>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">PyTorch</span>
+            <span class="tag">MusicGen</span>
+            <span class="tag">Gradio</span>
+          </div>
+          <a class="more" href="image-to-music.html">Read more →</a>
+        </article>
+        <!-- ===== end project card ===== -->
+
+        <!-- Template for a future project (replace and uncomment):
+        <article class="card">
+          <div class="thumb alt">PROJECT NAME</div>
+          <h3>Project Title</h3>
+          <p>One or two sentences describing what it does and why it matters.</p>
+          <div class="tags">
+            <span class="tag">Tag</span>
+            <span class="tag">Tag</span>
+          </div>
+          <a class="more" href="project-2.html">Read more →</a>
+        </article>
+        -->
+
+        <article class="card">
+          <div class="thumb soon">COMING SOON</div>
+          <h3>More projects</h3>
+          <p>Additional projects will appear here as they are published.</p>
+          <div class="tags"><span class="tag">WIP</span></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="container">
+      <h2>About</h2>
+      <p style="color: var(--muted); max-width: 760px;">
+        I am a computer science student working at the intersection of machine learning
+        and music. My interests include controllable music generation, multimodal
+        conditioning (text, melody, image), and parameter-efficient adaptation of large
+        audio models. This portfolio collects the tools and demos I have built.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      © <span id="year"></span> Yin Hechen · Built with plain HTML/CSS · Hosted on GitHub Pages
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

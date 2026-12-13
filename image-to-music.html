@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image → Music Generator · Yin Hechen</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><a href="index.html" style="color: inherit;">Yin Hechen</a></div>
+      <nav class="links">
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="proj-hero">
+      <a class="backlink" href="index.html">← Back to projects</a>
+      <h1>Image → Music Generator</h1>
+      <p class="one-liner">
+        An interactive web app that turns a single image plus musical parameters
+        (tempo, mood, genre, instruments) into a short piece of music, making
+        generative audio feel intuitive and controllable.
+      </p>
+      <p class="proj-meta">
+        <span><strong>Type:</strong> Personal project · Solo</span>
+        <span><strong>Tools:</strong> Python, PyTorch, HuggingFace, Gradio</span>
+      </p>
+    </div>
+
+    <h2 class="sec">Motivation</h2>
+    <p>
+      Generative music models such as MusicGen can produce convincing music from text,
+      but two gaps limit their everyday usability. First, <strong>people think visually</strong> —
+      it is easier to <em>show</em> a scene or mood with a picture than to describe it precisely
+      in words. Second, <strong>text is a weak interface for concrete musical parameters</strong>:
+      describing "a calm piece at exactly 120 BPM with piano and strings" gives only
+      approximate control.
+    </p>
+    <p>
+      <em>Image → Music</em> addresses both: the <strong>image</strong> carries the "what"
+      (scene, mood, atmosphere), while <strong>explicit controls</strong> carry the "how"
+      (tempo, genre, instrumentation). The aim is a system that is easy for a non-expert
+      to use yet still offers meaningful musical control.
+    </p>
+
+    <h2 class="sec">What it does</h2>
+    <ul class="clean">
+      <li><strong>Upload an image</strong> — the system reads its content and produces a short scene description.</li>
+      <li><strong>Set parameters</strong> — tempo (BPM), mood, genre/style, duration, and instrument hints.</li>
+      <li><strong>Generate</strong> — the scene description and user parameters are composed into a single prompt, and a music-generation model synthesizes audio.</li>
+      <li><strong>Tempo-lock (optional)</strong> — the output is analyzed and, if requested, time-stretched (pitch-preserving) to match the target BPM.</li>
+      <li><strong>Transparency</strong> — the UI displays the exact prompt used and the detected output BPM.</li>
+    </ul>
+
+    <h2 class="sec">System architecture</h2>
+<pre class="arch"> Image ───► BLIP image captioner ───► scene description ─┐
+                                                         │
+ User params: BPM · mood · genre · instruments ──► prompt composition
+                                                         │
+                                                         ▼
+                                           MusicGen-small (generation)
+                                                         │
+                                    ┌────────────────────┴────────────────────┐
+                                    ▼                                          ▼
+                          (optional) tempo-lock                    audio + detected BPM
+                          librosa time-stretch
+                                    └────────────────────┬────────────────────┘
+                                                         ▼
+                                               Gradio web UI (English)</pre>
+
+    <h2 class="sec">Technical highlights</h2>
+    <ul class="clean">
+      <li><strong>Image-conditioned generation through a semantic bridge.</strong> A captioner acts as an interpretable, modular bridge from pixels to a musical prompt — easy to debug and extend.</li>
+      <li><strong>Explicit control of musical attributes.</strong> Tempo is requested in the prompt and, optionally, enforced by a pitch-preserving time-stretch, which measurably tightens BPM adherence.</li>
+      <li><strong>Lightweight and reproducible.</strong> A ~300M backbone plus two small auxiliary models run comfortably on a free cloud GPU.</li>
+      <li><strong>Explainable output.</strong> The app surfaces the composed prompt and detected BPM, making generation transparent.</li>
+    </ul>
+
+    <h2 class="sec">Design decisions &amp; trade-offs</h2>
+    <table class="dec">
+      <thead>
+        <tr><th>Decision</th><th>Why</th><th>Trade-off</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pretrained <strong>small</strong> model, not training from scratch</td><td>Fast to build, low-resource, reproducible</td><td>Lower fidelity than large models</td></tr>
+        <tr><td><strong>Caption bridging</strong> vs. direct visual conditioning</td><td>Interpretable, modular, no retraining needed</td><td>Loses fine visual detail; weaker alignment than text</td></tr>
+        <tr><td><strong>Tempo-lock</strong> post-processing</td><td>Text-only BPM control is approximate</td><td>Time-stretching may add slight artifacts</td></tr>
+        <tr><td><strong>Single-prompt</strong> conditioning</td><td>Simple and robust for a demo</td><td>Does not yet resolve conflicts between conditions</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec">What I learned</h2>
+    <ul class="clean">
+      <li><strong>Controlling music generation is a conditioning problem</strong> — how conditions are encoded, composed, and weighted matters as much as the generator.</li>
+      <li><strong>Attribute control is soft by default.</strong> Making "120 BPM" a guarantee required an explicit signal-processing stage — combining learned models with classical DSP.</li>
+      <li><strong>Evaluating generative audio is multi-dimensional</strong> — FAD (quality), CLAP (text alignment), chroma similarity (melody), BPM/emotion accuracy, plus efficiency metrics.</li>
+      <li><strong>Engineering for interactivity</strong> — latency, memory, and clear UI feedback — reshapes pipeline choices.</li>
+    </ul>
+
+    <h2 class="sec">Limitations &amp; future work</h2>
+    <ul class="clean">
+      <li><strong>Direct visual conditioning:</strong> inject CLIP image embeddings into the generator and compare against caption-based control.</li>
+      <li><strong>Multi-condition fusion:</strong> unify text, image, tempo/emotion, and melody conditions with adaptive weighting to resolve conflicts.</li>
+      <li><strong>Parameter-efficient adaptation:</strong> LoRA / adapters to fine-tune a frozen backbone at low cost.</li>
+      <li><strong>Rigorous evaluation:</strong> a quantitative benchmark across FAD, CLAP, chroma, and attribute accuracy.</li>
+    </ul>
+
+    <h2 class="sec">Links</h2>
+    <p class="links">
+      <a href="#" target="_blank" rel="noopener">▶ Demo video</a>
+      <a href="#" target="_blank" rel="noopener">Code (GitHub)</a>
+      <a href="#" target="_blank" rel="noopener">Live demo (optional)</a>
+    </p>
+    <p style="color: var(--muted); font-size: 14px;">
+      (Replace the <code>#</code> links above with your video / repository / live-demo URLs.)
+    </p>
+
+    <div style="height: 40px;"></div>
+  </div>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Yin Hechen · Built with plain HTML/CSS · Hosted on GitHub Pages</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

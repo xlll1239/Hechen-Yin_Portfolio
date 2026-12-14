@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forest → City · Yin Hechen</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><a href="index.html" style="color: inherit;">Yin Hechen</a></div>
+      <nav class="links">
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="proj-hero">
+      <a class="backlink" href="index.html">← Back to projects</a>
+      <h1>Forest → City</h1>
+      <p class="one-liner">
+        A short electroacoustic piece that travels from a forest to a logging site, a factory
+        and a city — and then plays the journey backwards.
+      </p>
+      <p class="proj-meta">
+        <span><strong>Type:</strong> Electroacoustic / soundscape composition</span>
+        <span><strong>Length:</strong> 3:25</span>
+        <span><strong>Tools:</strong> Logic Pro, Alchemy</span>
+      </p>
+    </div>
+
+    <h2 class="sec">Listen</h2>
+    <audio controls src="assets/forest-city.mp3" style="width:100%;"></audio>
+    <p style="color: var(--muted); font-size: 14px;">
+      <a href="assets/forest-city.mp3" download>Download the audio (MP3, 3:25)</a>
+    </p>
+
+    <h2 class="sec">The idea</h2>
+    <p>
+      The piece follows one direction: from nature to human civilisation. It moves through four
+      places — forest, logging site, factory, city — and the sound goes from quiet and alive to
+      loud and hurried. At the end the whole trip is played backwards: the machines, drums and
+      city noise drop away one by one, and the birds return.
+    </p>
+    <p>
+      I wanted it to feel like a memory of something quiet getting further away. The environmental
+      point is there, but I tried not to make it a slogan — most of the argument is carried by the
+      contrast between the sections and by the energy curve. It starts low, climbs steadily to the
+      city, and falls quickly at the end.
+    </p>
+
+    <h2 class="sec">How the sections sound</h2>
+    <ul class="clean">
+      <li>
+        <strong>Forest</strong> — bird calls and small forest sounds, kept spacious so it feels
+        like being there. It ends with bird calls that get higher and sharper, pushing into the
+        next part.
+      </li>
+      <li>
+        <strong>Logging site</strong> — sawing and chainsaw samples, deliberately harsh. Irregular
+        drum patterns (inspired by African percussion) make the work feel busy but disordered,
+        with footsteps and a falling tree for realism. A hammer-like synth at the end leads into
+        the factory.
+      </li>
+      <li>
+        <strong>Factory</strong> — machine recordings that grow from early textile machines to
+        large heavy-industry machines, so the sound gets bigger and rougher. Repeated machine hum
+        and metallic percussion, more regular than the previous section: the work is organised
+        now, but monotonous.
+      </li>
+      <li>
+        <strong>City</strong> — opens with a train whistle. Traffic forms the background; typing
+        sounds suggest office work. A sharp percussion instrument was built by sampling a cash
+        register and a service bell. Brass (close to a car horn) and rock electric guitar add to
+        the noise — instruments that belong to modern jazz and rock as well.
+      </li>
+      <li>
+        <strong>Ending</strong> — machines, drums and city sounds are reversed one by one, with
+        bird calls coming back as the energy falls away. It closes on the wish to go back to the
+        quiet of the first section.
+      </li>
+    </ul>
+
+    <h2 class="sec">How it was made</h2>
+    <p>
+      Most of the sounds are custom instruments made in Logic Pro's Alchemy: recorded samples
+      (bird calls, sawing, footsteps, chainsaw, machines) are mapped to keys and shaped with
+      modulation (LFO, filters, envelopes), EQ, delay, reverb and distortion. I also used
+      automation for volume, pan and effects, and MIDI mapping so one played note could trigger
+      combinations of samples. The forest relies on lighter, natural textures; the later sections
+      add more synthetic and distorted layers.
+    </p>
+
+    <h2 class="sec">What I'd change</h2>
+    <p>
+      A few of the samples are still fairly recognisable as samples, and some transitions lean
+      heavily on volume and energy rather than sound design. If I came back to it, I would spend
+      more time on the factory-to-city transition and let the ending breathe a little longer.
+    </p>
+
+    <h2 class="sec">Background reading</h2>
+    <p style="color: var(--muted); font-size: 14px;">
+      The approach is close to soundscape composition and electroacoustic writing: R. M. Schafer,
+      <em>The Tuning of the World</em> (1977); B. Truax, <em>Acoustic Communication</em> (2001);
+      D. Smalley, "Spectromorphology: explaining sound-shapes", <em>Organised Sound</em> (1997).
+    </p>
+
+    <div style="height: 40px;"></div>
+  </div>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Yin Hechen · Built with plain HTML/CSS · Hosted on GitHub Pages</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

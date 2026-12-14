@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MusicGen Reproduction &amp; Evaluation · Yin Hechen</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><a href="index.html" style="color: inherit;">Yin Hechen</a></div>
+      <nav class="links">
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="proj-hero">
+      <a class="backlink" href="index.html">← Back to projects</a>
+      <h1>MusicGen Reproduction &amp; Small Evaluation</h1>
+      <p class="one-liner">
+        I reproduced MusicGen-small on a free GPU and wrote a short script to check whether its
+        tempo and melody controls actually hold up. Tempo mostly does. Melody was less convincing
+        than the demos suggest.
+      </p>
+      <p class="proj-meta">
+        <span><strong>Type:</strong> Independent reproduction study · Solo</span>
+        <span><strong>Tools:</strong> Python, PyTorch, librosa, Google Colab (T4)</span>
+      </p>
+    </div>
+
+    <h2 class="sec">What I wanted to check</h2>
+    <p>
+      Before my graduation project I wanted to see how MusicGen behaves outside of cherry-picked demos.
+      Two questions in particular: if I put a BPM into the text prompt, does the model actually follow it?
+      And if I give it a reference melody, does the output really stay close to that melody?
+    </p>
+
+    <h2 class="sec">What I ran</h2>
+    <ul class="clean">
+      <li>Text-to-music with <code>facebook/musicgen-small</code>, two prompts: happy rock at 120 BPM and calm piano at 60 BPM.</li>
+      <li>Melody + text with <code>facebook/musicgen-melody</code>, using the chroma of a reference song as the melody condition.</li>
+    </ul>
+    <p>
+      All of it ran on a free Colab T4. Installing audiocraft on Colab's Python 3.13 took some effort
+      (the package pins old versions like <code>av==11.0.0</code> and <code>torch==2.1.0</code>, so I installed it
+      with <code>--no-deps</code> and added the dependencies by hand). That is written up in the notebook.
+    </p>
+
+    <h2 class="sec">How I measured</h2>
+    <p>
+      I wrote a small script, <code>evaluate.py</code>. For tempo I used librosa's beat tracker and compared the
+      estimated BPM with the target. For melody I first tried a plain mean-chroma cosine similarity, but it
+      did not separate the clips at all (all three scored 0.86–0.97), so I switched to DTW-aligned,
+      frame-wise chroma cosine similarity.
+    </p>
+
+    <h2 class="sec">Results</h2>
+    <p>
+      <img src="assets/repro_metrics.png" alt="Tempo adherence and melody similarity charts"
+           style="width:100%;border-radius:12px;border:1px solid var(--border);" />
+    </p>
+    <p>
+      <strong>Tempo.</strong> The 120 BPM prompt came out at 117.5 BPM (about 2% off), and the 60 BPM prompt
+      at 60.1 BPM. For a text-only condition, that is fairly reliable.
+    </p>
+    <p>
+      <strong>Melody.</strong> The melody-conditioned clip scored 0.769 against the reference. The text-only
+      clip (happy rock) scored 0.774, and the calm piano clip scored 0.665. So the melody condition did not
+      score higher than a clip that never heard the melody.
+    </p>
+
+    <h2 class="sec">What surprised me</h2>
+    <p>
+      I expected the melody-conditioned output to be clearly closer to the reference. It was not. My guess
+      is that MusicGen's melody conditioning is quite soft (chroma as guidance, not note-level control),
+      that the reference was a full mix with vocals and drums so its chroma is muddy, and that chroma says
+      more about harmony than about the actual melodic line. I am not claiming the model ignores the
+      melody — only that with this setup the effect did not show up in the metric.
+    </p>
+    <p>
+      That observation ended up shaping my graduation thesis question: what happens when several conditions
+      are active at once, and how could the model decide which one to trust? This reproduction is the
+      preliminary experiment behind that direction.
+    </p>
+
+    <h2 class="sec">Audio from the run</h2>
+    <p>Text-only. Prompt: "happy rock song with electric guitar and energetic drums, 120 bpm"</p>
+    <audio controls src="assets/repro-output-text.wav" style="width:100%;"></audio>
+    <p style="margin-top:16px;">Melody + text. Prompt: "a cheerful pop song following the given melody"</p>
+    <audio controls src="assets/repro-output-melody.wav" style="width:100%;"></audio>
+
+    <h2 class="sec">Files</h2>
+    <p class="links">
+      <a href="https://github.com/xlll1239/Hechen-Yin_Portfolio/tree/main/reproduction" target="_blank" rel="noopener">
+        Notebook &amp; evaluation script (GitHub)
+      </a>
+    </p>
+    <p style="color: var(--muted); font-size: 14px;">
+      The reproduction notebook, <code>evaluate.py</code> and <code>evaluation_results.json</code> are in the
+      <code>reproduction/</code> folder of this repository.
+    </p>
+
+    <div style="height: 40px;"></div>
+  </div>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Yin Hechen · Built with plain HTML/CSS · Hosted on GitHub Pages</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

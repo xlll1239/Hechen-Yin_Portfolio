@@ -1,0 +1,31 @@
+{
+  "metrics": {
+    "chroma_dtw_cosine_melody_output_vs_melody": 0.7687,
+    "chroma_dtw_cosine_output_0_vs_melody": 0.7741,
+    "chroma_dtw_cosine_output_1_vs_melody": 0.6647,
+    "bpm_output_0": 117.45,
+    "bpm_output_1": 60.09
+  },
+  "files": {
+    "melody_output": {
+      "duration_s": 30.0,
+      "sample_rate_analysis": 22050,
+      "rms_db": -13.63
+    },
+    "output_0": {
+      "duration_s": 30.0,
+      "sample_rate_analysis": 22050,
+      "rms_db": -12.68
+    },
+    "output_1": {
+      "duration_s": 30.0,
+      "sample_rate_analysis": 22050,
+      "rms_db": -13.39
+    },
+    "melody": {
+      "duration_s": 64.0,
+      "sample_rate_analysis": 22050,
+      "rms_db": -16.09
+    }
+  }
+}

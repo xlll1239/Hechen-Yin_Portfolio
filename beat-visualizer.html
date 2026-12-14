@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beat-Driven Music Visualizer · Yin Hechen</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><a href="index.html" style="color: inherit;">Yin Hechen</a></div>
+      <nav class="links">
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="proj-hero">
+      <a class="backlink" href="index.html">← Back to projects</a>
+      <h1>Beat-Driven Music Visualizer</h1>
+      <p class="one-liner">
+        A small audio-reactive animation made from scratch with STFT spectrum bars, librosa beat
+        tracking and a bit of Pillow drawing. No generative image model — every pixel is computed
+        from the audio signal.
+      </p>
+      <p class="proj-meta">
+        <span><strong>Type:</strong> Personal project · Solo</span>
+        <span><strong>Tools:</strong> Python, librosa, numpy, Pillow, matplotlib</span>
+      </p>
+    </div>
+
+    <h2 class="sec">Why I made it</h2>
+    <p>
+      I wanted a small project where the link between sound and image is explicit and inspectable.
+      Most of my other work is on generative music models, so this was also a chance to spend some
+      time on the signal-processing side: STFT, onset detection, beat tracking.
+    </p>
+
+    <h2 class="sec">The visual</h2>
+    <p style="text-align:center;">
+      <img src="assets/beat-visualizer.gif" alt="Beat-driven radial spectrum visualizer (animated GIF)"
+           style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--border);" />
+    </p>
+    <p style="text-align:center;color:var(--muted);font-size:14px;">
+      10-second excerpt of a MusicGen output (prompt: happy rock, 120 BPM). The rings expand on detected beats.
+    </p>
+
+    <h2 class="sec">How it works</h2>
+    <ul class="clean">
+      <li><strong>Radial spectrum bars.</strong> An STFT is split into 56 log-spaced bands between 40 Hz and 8 kHz. Each band becomes one line; its length is the band energy (square-root compressed and normalised). Colour runs from blue at low bands to pink at high bands.</li>
+      <li><strong>Centre pulse.</strong> The mean energy of the 40–200 Hz range sets the radius of the centre disc.</li>
+      <li><strong>Beat rings.</strong> librosa computes an onset-strength envelope and tracks beats. Each detected beat starts an expanding ring that fades out over about half a second.</li>
+    </ul>
+    <p>
+      Frames are drawn at 2× resolution with Pillow and downsampled for a bit of antialiasing, then
+      saved as a GIF with the matching frame delay. A 10-second clip takes a few seconds to render on CPU.
+    </p>
+
+    <h2 class="sec">Beat analysis</h2>
+    <p>
+      <img src="assets/beat-analysis.png" alt="Waveform, onset envelope with detected beats, and spectrogram"
+           style="width:100%;border-radius:12px;border:1px solid var(--border);" />
+    </p>
+    <p>
+      On this excerpt the tracker found 117.5 BPM and 14 beats in 10 seconds — close to the 120 BPM
+      that was asked for in the text prompt.
+    </p>
+
+    <h2 class="sec">Listen</h2>
+    <audio controls src="assets/beat-demo-audio.wav" style="width:100%;"></audio>
+
+    <h2 class="sec">Limitations and next steps</h2>
+    <ul class="clean">
+      <li>It is an offline script that outputs a GIF. A real-time version would need a different renderer.</li>
+      <li>The sync is at beat / section level only — individual notes are not matched to visual events.</li>
+      <li>Next I would map chroma to hue, export an MP4 with the original audio, and try it on more varied material (ambient, percussion, speech).</li>
+    </ul>
+
+    <h2 class="sec">Code</h2>
+    <p class="links">
+      <a href="https://github.com/xlll1239/Hechen-Yin_Portfolio/tree/main/beat-visualizer" target="_blank" rel="noopener">
+        visualize.py and outputs (GitHub)
+      </a>
+    </p>
+
+    <div style="height: 40px;"></div>
+  </div>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Yin Hechen · Built with plain HTML/CSS · Hosted on GitHub Pages</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

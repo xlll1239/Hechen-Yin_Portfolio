@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Tools in Music Creation (Paper) · Yin Hechen</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><a href="index.html" style="color: inherit;">Yin Hechen</a></div>
+      <nav class="links">
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="proj-hero">
+      <a class="backlink" href="index.html">← Back to projects</a>
+      <h1>A Study of AI Tool Applications in Music Creation</h1>
+      <p class="one-liner">
+        A case study of three kinds of AI music tools — post-production assistants, idea generators
+        and one-click song generators — looked at through the same seven practical dimensions.
+      </p>
+      <p class="proj-meta">
+        <span><strong>Author:</strong> Hechen Yin (Tongji University)</span>
+        <span><strong>Status:</strong> Accepted, 2026</span>
+        <span><strong>Venue:</strong> Journal of Innovation and Development (JID)</span>
+      </p>
+    </div>
+
+    <h2 class="sec">Why I wrote it</h2>
+    <p>
+      Most discussion of AI music is about the models themselves or about copyright. I was more curious
+      about what happens when someone actually sits down to use these tools for a real task: where they
+      save time, where they get in the way, and what the creator still has to do by hand.
+    </p>
+
+    <h2 class="sec">How I looked at it</h2>
+    <p>
+      I grouped AI music tools by the role they play in the creative process, then picked one
+      representative for each group and ran the same kind of small task-based test on each
+      (five trials per tool):
+    </p>
+    <ul class="clean">
+      <li><strong>Auxiliary AI</strong> — helps edit / clean up existing material. Case: <em>Pro Tools</em> (cleanup, pitch correction, dynamics on a 30-second vocal).</li>
+      <li><strong>Inspiration-driven AI</strong> — suggests ideas and source material. Case: <em>Splice Create</em> (finding drums, bass, pads for an 8-bar loop in C minor at 90 BPM).</li>
+      <li><strong>One-click generation AI</strong> — turns a prompt into a draft track. Case: <em>Suno</em> (electronic pop, ~100 BPM, melancholic female vocal).</li>
+    </ul>
+    <p>
+      Each tool was scored on seven dimensions: creative efficiency, manual workload, degree of AI
+      involvement, output completeness, user control, creative support, and personalization.
+    </p>
+
+    <h2 class="sec">What I found</h2>
+    <table class="dec">
+      <thead>
+        <tr><th>Tool</th><th>Type</th><th>What stood out</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pro Tools</td>
+          <td>Auxiliary</td>
+          <td>Processing time dropped from 26.0 to 13.6 min on average (about 48%), but the workflow still took 4.8 manual edits. High control and personalization (9.0 / 10).</td>
+        </tr>
+        <tr>
+          <td>Splice Create</td>
+          <td>Inspiration-driven</td>
+          <td>About 20 candidate assets per round, 10.2 usable, 5.4 selected (adoption ~26.8%). Highest creative-support score (8.14 / 10) — useful as material to react to, not as a finished track.</td>
+        </tr>
+        <tr>
+          <td>Suno</td>
+          <td>One-click generation</td>
+          <td>Highest completeness (8.94 / 10), but 6.4 versions were generated per round on average and only about 2.4 were considered usable. Emotion score 7.64. Less control over detail.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      No tool was best at everything. The three groups ended up doing different jobs — refining,
+      suggesting, drafting — and in a real workflow they can hand off to each other. The creator's
+      decisions about what to keep still matter.
+    </p>
+
+    <h2 class="sec">What I would critique about it</h2>
+    <p>
+      This is a structured case study, not a large benchmark. I tested only one tool per category,
+      the scoring was done by a single rater (me), and each condition had five trials. The scores are
+      therefore indicative rather than statistically strong. I list these points in the paper itself
+      as limitations. Looking back, a second rater or a few more tools would have made the comparison
+      more convincing.
+    </p>
+
+    <h2 class="sec">Read the paper</h2>
+    <p class="links">
+      <a href="assets/paper-ai-music-tools.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+      <a href="assets/acceptance-letter.pdf" target="_blank" rel="noopener">Acceptance letter (PDF)</a>
+    </p>
+    <p style="color: var(--muted); font-size: 14px;">
+      Journal of Innovation and Development (JID), ISSN 2958-4752. Accepted December 2026.
+    </p>
+
+    <div style="height: 40px;"></div>
+  </div>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Yin Hechen · Built with plain HTML/CSS · Hosted on GitHub Pages</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

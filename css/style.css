@@ -115,3 +115,12 @@ ul.clean { margin: 8px 0; padding-left: 22px; }
   border-radius: 12px; padding: 16px 18px; margin: 22px 0; font-size: 15px; line-height: 1.6;
 }
 .callout strong { color: var(--text); }
+
+/* ---------- media pair (visualizer + audio side by side) ---------- */
+.media-pair {
+  display: grid; grid-template-columns: minmax(0, 420px) 1fr;
+  gap: 28px; align-items: center;
+}
+@media (max-width: 760px) {
+  .media-pair { grid-template-columns: 1fr; gap: 16px; }
+}

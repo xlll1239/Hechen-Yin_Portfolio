@@ -39,14 +39,23 @@
       time on the signal-processing side: STFT, onset detection, beat tracking.
     </p>
 
-    <h2 class="sec">The visual</h2>
-    <p style="text-align:center;">
-      <img src="assets/beat-visualizer.gif" alt="Beat-driven radial spectrum visualizer (animated GIF)"
-           style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--border);" />
-    </p>
-    <p style="text-align:center;color:var(--muted);font-size:14px;">
-      10-second excerpt of a MusicGen output (prompt: happy rock, 120 BPM). The rings expand on detected beats.
-    </p>
+    <h2 class="sec">Watch and listen</h2>
+    <div class="media-pair">
+      <p style="margin:0;text-align:center;">
+        <img src="assets/beat-visualizer.gif" alt="Beat-driven radial spectrum visualizer (animated GIF)"
+             style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--border);" />
+      </p>
+      <div>
+        <p style="margin-top:0;">
+          Same 10-second excerpt as the GIF: a MusicGen output (prompt: happy rock, 120 BPM).
+          Press play and watch the rings — they expand on the detected beats.
+        </p>
+        <audio controls src="assets/beat-demo-audio.wav" style="width:100%;"></audio>
+        <p style="color:var(--muted);font-size:14px;">
+          GIF frame rate: 12 fps, audio: 32 kHz mono, 10 s.
+        </p>
+      </div>
+    </div>
 
     <h2 class="sec">How it works</h2>
     <ul class="clean">
@@ -68,9 +77,6 @@
       On this excerpt the tracker found 117.5 BPM and 14 beats in 10 seconds — close to the 120 BPM
       that was asked for in the text prompt.
     </p>
-
-    <h2 class="sec">Listen</h2>
-    <audio controls src="assets/beat-demo-audio.wav" style="width:100%;"></audio>
 
     <h2 class="sec">Limitations and next steps</h2>
     <ul class="clean">

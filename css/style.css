@@ -60,8 +60,23 @@ header.site {
   display: flex; align-items: center; justify-content: center;
   color: #fff; font-weight: 700; font-size: 15px; letter-spacing: 1px; text-align: center;
 }
-.thumb.alt { background: linear-gradient(135deg, #0ea5e9, #22c55e); }
-.thumb.soon { background: repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 12px, #e2e8f0 12px, #e2e8f0 24px); color: #64748b; }
+.thumb.g1 { background: linear-gradient(135deg, #2563eb, #7c3aed); }   /* blue → violet */
+.thumb.g2 { background: linear-gradient(135deg, #0d9488, #06b6d4); }   /* teal → cyan */
+.thumb.g3 { background: linear-gradient(135deg, #f97316, #e11d48); }   /* orange → crimson */
+.thumb.g4 { background: linear-gradient(135deg, #ca8a04, #f59e0b); }   /* amber → gold */
+.thumb.g5 { background: linear-gradient(135deg, #15803d, #b45309); }   /* forest green → earth */
+
+/* per-card theme accents + tag tints */
+.card.c1 { border-top: 4px solid #2563eb; }
+.card.c2 { border-top: 4px solid #0d9488; }
+.card.c3 { border-top: 4px solid #f97316; }
+.card.c4 { border-top: 4px solid #ca8a04; }
+.card.c5 { border-top: 4px solid #15803d; }
+.card.c1 .tag { background: #eef2ff; color: #4338ca; }
+.card.c2 .tag { background: #ecfeff; color: #0e7490; }
+.card.c3 .tag { background: #fff7ed; color: #c2410c; }
+.card.c4 .tag { background: #fefce8; color: #a16207; }
+.card.c5 .tag { background: #ecfdf5; color: #166534; }
 .card h3 { margin: 0 0 8px; font-size: 20px; }
 .card p { color: var(--muted); margin: 0 0 16px; flex: 1; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }

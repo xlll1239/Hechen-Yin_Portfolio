@@ -19,6 +19,22 @@ Generative music models such as MusicGen can produce convincing music from text,
 
 ---
 
+## Relation to my graduation thesis
+
+This project is the **preliminary (initial-stage) work** of my undergraduate graduation thesis, *Research on Multi-Condition Fusion and Conflict Resolution Methods for Audio Generation Models* (面向音频生成模型的多条件融合与冲突消解方法研究).
+
+The thesis investigates how a frozen MusicGen backbone can follow multiple heterogeneous conditions — text, melody (chroma), structured attributes (BPM, emotion), and image — through lightweight fusion adapters and adaptive condition weighting that resolve conflicts between conditions.
+
+This early prototype served three purposes for the thesis:
+
+- explore image-conditioned music generation end-to-end (image → caption → prompt → MusicGen);
+- design explicit control of musical attributes (BPM via prompt + tempo-lock);
+- study how conditions are composed and where they break.
+
+It directly motivated the thesis's main line: moving from caption-bridged, prompt-level condition composition to **direct visual conditioning** (CLIP embeddings into cross-attention / adapters) and **dynamic multi-condition fusion with conflict resolution**.
+
+---
+
 ## What it does
 
 - **Upload an image** — the system reads its content and produces a short scene description.
@@ -97,7 +113,7 @@ These trade-offs are deliberate: the project prioritizes a clean, explainable, w
 - **Parameter-efficient adaptation:** use LoRA / adapters to fine-tune a frozen backbone (e.g., music styles conditioned on images) at low cost.
 - **Rigorous evaluation:** build a quantitative benchmark across FAD, CLAP, chroma, and attribute accuracy.
 
-These directions connect directly to my planned graduate research on controllable, multi-condition music generation.
+These directions are the core of my graduation thesis — *Research on Multi-Condition Fusion and Conflict Resolution Methods for Audio Generation Models* — for which this project is the preliminary study.
 
 ---
 

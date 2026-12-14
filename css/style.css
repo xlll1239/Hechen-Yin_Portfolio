@@ -108,3 +108,10 @@ ul.clean { margin: 8px 0; padding-left: 22px; }
 }
 .shot.missing::before { content: "Screenshot placeholder — add an image to assets/"; }
 .shot.missing figcaption { display: none; }
+
+/* ---------- callout ---------- */
+.callout {
+  background: #eef2ff; border: 1px solid #c7d2fe; border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 16px 18px; margin: 22px 0; font-size: 15px; line-height: 1.6;
+}
+.callout strong { color: var(--text); }

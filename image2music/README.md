@@ -94,3 +94,9 @@ Then open the printed local URL. A GPU is strongly recommended.
 - Add **multi-condition fusion** (text + image + BPM/emotion + melody) with adaptive weighting
   to resolve condition conflicts.
 - Parameter-efficient fine-tuning (LoRA / adapters) to keep the base model frozen.
+
+---
+
+## Relation to my graduation thesis
+
+This project is the **preliminary work** of my graduation thesis, *Research on Multi-Condition Fusion and Conflict Resolution Methods for Audio Generation Models* — the early exploration of image-conditioned generation and explicit attribute control that motivated the thesis's direction (direct visual conditioning + multi-condition fusion with conflict resolution).

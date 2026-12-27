@@ -66,13 +66,57 @@
            style="width:100%;max-width:820px;border-radius:12px;border:1px solid var(--border);" />
     </p>
 
-    <h2 class="sec">Algorithms used &amp; their applications</h2>
-    <ul class="clean">
-      <li><strong>STFT / spectral analysis</strong> (windowing + FFT): spectrograms, pitch/chroma features and audio analysis — used in DAWs, audio editors, visualisers and as front-end features for music information retrieval.</li>
-      <li><strong>Onset detection</strong> (spectral flux / energy envelope): locating note attacks and transients — used for beat tracking, automatic slicing/editing, rhythm games and live visuals.</li>
-      <li><strong>Beat tracking / tempo estimation</strong> (autocorrelation + dynamic programming): DAW beat grids and quantisation, DJ beat-matching, beat-synced video editing, lighting / VJ software and automatic accompaniment.</li>
-      <li><strong>Web Audio / real-time rendering</strong>: browser-based audio tools, interactive installations and live visualisers.</li>
-    </ul>
+    <h2 class="sec">How the algorithms work &amp; where they are used</h2>
+    <p>
+      The project is a small combination of standard audio-DSP building blocks. Below is what
+      each one computes in this implementation, and where the same computation appears in music
+      and audio products.
+    </p>
+
+    <h3 style="margin:26px 0 8px;font-size:18px;">1 · STFT and spectral bands</h3>
+    <p>
+      The audio is cut into overlapping frames of 2048 samples (about 93 ms at 22.05 kHz) with a
+      hop of 512 samples (about 23 ms, ≈43 frames/s) and a Hann window. An FFT gives a magnitude
+      spectrum with ≈10.8 Hz per bin. I average bin magnitudes into 56 logarithmically spaced
+      bands between 40 Hz and 8 kHz (log spacing is closer to how pitch and loudness are
+      perceived), apply a square root to compress the dynamic range, and normalise by the
+      99.5th percentile so quiet and loud sections share one visual scale. The same STFT is the
+      basis of spectrograms and EQ displays in DAWs and audio editors, and of spectral features
+      (chroma, MFCCs, mel spectrograms) used throughout music information retrieval and machine
+      learning for audio.
+    </p>
+
+    <h3 style="margin:26px 0 8px;font-size:18px;">2 · Onset detection &amp; beat tracking</h3>
+    <p>
+      <strong>Onset envelope.</strong> librosa's onset strength is a spectral-flux measure: it
+      compares consecutive frames and sums the positive log-magnitude changes across frequency,
+      so a new attack (drum hit, note start) creates a peak while a sustained tone does not.
+      The result is a one-dimensional envelope at ≈43 values/s. Onset detection is used for
+      slicing loops at transients, drum triggering / replacement, automatic editing, and as the
+      input to beat tracking.
+    </p>
+    <p>
+      <strong>Beat tracking.</strong> <code>librosa.beat.beat_track</code> estimates a rough
+      tempo from the autocorrelation of the onset envelope (with a <code>start_bpm</code> prior),
+      then runs dynamic programming over the envelope to pick a sequence of frames that balances
+      strong onset peaks against regular inter-beat spacing (the <code>tightness</code> penalty).
+      The same "tempo estimate + beat grid" idea sits behind DAW tempo detection and
+      quantisation, DJ beat-matching and sync, beat-synced cuts / transitions in video editing,
+      rhythm games, lighting / VJ software and automatic accompaniment / loop tools.
+    </p>
+
+    <h3 style="margin:26px 0 8px;font-size:18px;">3 · Real-time Web Audio path</h3>
+    <p>
+      In the browser, the same analysis runs frame by frame. An <code>AnalyserNode</code>
+      (<code>fftSize=2048</code>) returns 1024 byte frequency bins each animation frame; I map
+      them to the same 56 log-spaced bands and compute spectral flux as the sum of positive
+      frame-to-frame changes. A running average (EMA) gives an adaptive threshold (≈1.45× the
+      average) and a 250 ms cooldown stops one hit from double-triggering; BPM is the median of
+      recent inter-beat intervals. <code>requestAnimationFrame</code> drives the Canvas 2D
+      drawing at the screen refresh rate. This real-time audio-graph structure is typical of
+      browser-based instruments, live visualisers and interactive installations, where the
+      spectrum has to be read without interrupting playback.
+    </p>
 
     <h2 class="sec">Beat-tracker validation</h2>
     <p>

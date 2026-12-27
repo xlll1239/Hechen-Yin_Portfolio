@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-time Audio-Reactive Visualizer</title>
+<style>
+  :root { --bg:#0b1020; --panel:#121a31; --line:#243055; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: "Segoe UI", Arial, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 40px; }
+  h1 { font-size: 22px; margin: 0 0 6px; font-weight: 700; }
+  p.desc { color: var(--muted); font-size: 14px; margin: 0 0 18px; line-height: 1.5; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--panel);
+              border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+  input[type=file] { color: var(--text); font-size: 13px; }
+  button { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 8px 18px;
+           font-size: 14px; font-weight: 600; cursor: pointer; }
+  button:disabled { background: #334155; cursor: default; }
+  #status { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .canvas-box { display: flex; justify-content: center; }
+  canvas { width: 600px; max-width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); background: #0b1020; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 12px; line-height: 1.6; }
+  .badge { display:inline-block; background:#0f172a; border:1px solid var(--line); color:#93c5fd; border-radius:999px; padding:2px 10px; font-size:11.5px; margin-right:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Real-time Audio-Reactive Visualizer</h1>
+  <p class="desc">Client-side only — Web Audio API (AnalyserNode) + Canvas 2D. Load an audio file and press Play.</p>
+  <div class="controls">
+    <input type="file" id="file" accept="audio/*">
+    <button id="play" disabled>Play</button>
+    <span id="status">No audio loaded</span>
+  </div>
+  <div class="canvas-box"><canvas id="cv" width="900" height="900"></canvas></div>
+  <p class="hint">
+    <span class="badge">STFT via AnalyserNode</span>
+    <span class="badge">56 log bands 40 Hz–8 kHz</span>
+    <span class="badge">spectral-flux beat detection</span>
+    <span class="badge">BPM from inter-beat intervals</span><br>
+    The ring pulses when a beat is detected; the centre disc follows low-band energy (40–200 Hz).
+  </p>
+</div>
+<audio id="au" crossorigin="anonymous"></audio>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("cv");
+  var ctx2d = cv.getContext("2d");
+  var fileEl = document.getElementById("file");
+  var playBtn = document.getElementById("play");
+  var statusEl = document.getElementById("status");
+  var audioEl = document.getElementById("au");
+
+  var audioCtx = null, analyser = null, sourceNode = null, data = null;
+  var prev = null, emaFlux = 0, lastBeat = 0, beatTimes = [], rings = [];
+  var bpmEstimate = null, beatCount = 0;
+  var LOG = 600; // logical canvas size
+
+  // match canvas backing store to device pixel ratio
+  function fitCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = LOG * dpr;
+    cv.height = LOG * dpr;
+    cv.style.width = LOG + "px";
+  }
+  fitCanvas();
+  window.addEventListener("resize", fitCanvas);
+
+  function lerpColor(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t),
+            Math.round(a[1] + (b[1] - a[1]) * t),
+            Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+  var C_LOW = [56, 189, 248], C_HIGH = [244, 114, 182];
+
+  function drawIdle() {
+    ctx2d.fillStyle = "#0b1020";
+    ctx2d.fillRect(0, 0, LOG, LOG);
+    ctx2d.strokeStyle = "#1e293b";
+    ctx2d.lineWidth = 2;
+    ctx2d.beginPath(); ctx2d.arc(300, 300, 264, 0, Math.PI * 2); ctx2d.stroke();
+    ctx2d.fillStyle = "#64748b";
+    ctx2d.font = "16px Segoe UI, Arial, sans-serif";
+    ctx2d.textAlign = "center";
+    ctx2d.fillText("Load an audio file and press Play", 300, 305);
+  }
+  drawIdle();
+
+  function setupAudio() {
+    if (audioCtx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    sourceNode = audioCtx.createMediaElementSource(audioEl);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.8;
+    sourceNode.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    data = new Uint8Array(analyser.frequencyBinCount);
+    prev = new Float32Array(analyser.frequencyBinCount);
+  }
+
+  var nBars = 56, fmin = 40, fmax = 8000;
+
+  function drawFrame() {
+    requestAnimationFrame(drawFrame);
+
+    ctx2d.setTransform(cv.width / LOG, 0, 0, cv.height / LOG, 0, 0);
+    ctx2d.fillStyle = "#0b1020";
+    ctx2d.fillRect(0, 0, LOG, LOG);
+
+    if (!analyser || audioEl.paused) {
+      // keep last rendered frame? draw idle only if no audio at all
+      if (!analyser) drawIdle();
+      return;
+    }
+
+    analyser.getByteFrequencyData(data);
+    var bins = data.length;
+    var sr = audioCtx.sampleRate;
+    var nyq = sr / 2;
+
+    // --- radial spectrum bars (log-spaced bands) ---
+    var r0 = 180, maxLen = 216;  // logical units in 600x600? wait LOG=600; use relative
+    // center at 300, base radius 90
+    r0 = 90; maxLen = 108;
+    var cx = 300, cy = 300;
+    ctx2d.strokeStyle = "#1e293b";
+    ctx2d.lineWidth = 1.5;
+    ctx2d.beginPath(); ctx2d.arc(cx, cy, 250, 0, Math.PI * 2); ctx2d.stroke();
+
+    for (var i = 0; i < nBars; i++) {
+      var f0 = fmin * Math.pow(fmax / fmin, i / nBars);
+      var f1 = fmin * Math.pow(fmax / fmin, (i + 1) / nBars);
+      var b0 = Math.max(0, Math.floor(f0 / nyq * bins));
+      var b1 = Math.max(b0 + 1, Math.min(bins, Math.floor(f1 / nyq * bins)));
+      var sum = 0, cnt = 0;
+      for (var k = b0; k < b1; k++) { sum += data[k] / 255; cnt++; }
+      var e = cnt ? sum / cnt : 0;
+      e = Math.sqrt(e); // perceptual compression
+      var ang = -Math.PI / 2 + 2 * Math.PI * i / nBars;
+      var len = (0.08 + 0.92 * e) * maxLen;
+      var x1 = cx + r0 * Math.cos(ang), y1 = cy + r0 * Math.sin(ang);
+      var x2 = cx + (r0 + len) * Math.cos(ang), y2 = cy + (r0 + len) * Math.sin(ang);
+      var col = lerpColor(C_LOW, C_HIGH, i / (nBars - 1));
+      ctx2d.strokeStyle = "rgb(" + col[0] + "," + col[1] + "," + col[2] + ")";
+      ctx2d.lineWidth = 4;
+      ctx2d.lineCap = "round";
+      ctx2d.beginPath(); ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2); ctx2d.stroke();
+    }
+
+    // --- low-band energy for centre pulse (40–200 Hz) ---
+    var lb0 = Math.max(0, Math.floor(40 / nyq * bins));
+    var lb1 = Math.max(lb0 + 1, Math.min(bins, Math.floor(200 / nyq * bins)));
+    var bassSum = 0;
+    for (var k2 = lb0; k2 < lb1; k2++) bassSum += data[k2] / 255;
+    var bass = bassSum / (lb1 - lb0);
+    var rad = 34 + 26 * Math.min(1, bass * 1.4);
+    ctx2d.beginPath(); ctx2d.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx2d.fillStyle = "#111827"; ctx2d.fill();
+    ctx2d.strokeStyle = "#e2e8f0"; ctx2d.lineWidth = 2.5; ctx2d.stroke();
+
+    // --- spectral flux beat detection ---
+    var flux = 0;
+    for (var k3 = 0; k3 < bins; k3++) {
+      var v = data[k3] / 255;
+      if (v > prev[k3]) flux += v - prev[k3];
+      prev[k3] = v;
+    }
+    flux /= bins;
+    emaFlux = 0.95 * emaFlux + 0.05 * flux;
+    var now = performance.now();
+    if (flux > Math.max(emaFlux * 1.45, 0.012) && now - lastBeat > 250) {
+      lastBeat = now;
+      beatTimes.push(now);
+      beatCount++;
+      if (beatTimes.length > 10) beatTimes.shift();
+      if (beatTimes.length >= 2) {
+        var intervals = [];
+        for (var bi = 1; bi < beatTimes.length; bi++) intervals.push(beatTimes[bi] - beatTimes[bi - 1]);
+        intervals.sort(function (a, b) { return a - b; });
+        var med = intervals[Math.floor(intervals.length / 2)];
+        if (med > 150) bpmEstimate = 60000 / med;
+      }
+      rings.push({ t: now });
+      statusEl.textContent = "Playing · ~" + (bpmEstimate ? Math.round(bpmEstimate) : "?") + " BPM · " + beatCount + " beats";
+    }
+
+    // --- rings ---
+    for (var ri = rings.length - 1; ri >= 0; ri--) {
+      var age = (now - rings[ri].t) / 1000;
+      if (age > 0.55) { rings.splice(ri, 1); continue; }
+      var rr = 96 + age * 360;
+      ctx2d.beginPath(); ctx2d.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx2d.strokeStyle = "rgba(147,197,253," + Math.max(0, 1 - age / 0.55) + ")";
+      ctx2d.lineWidth = 2.5 + (1 - age / 0.55) * 2.5;
+      ctx2d.stroke();
+    }
+  }
+  requestAnimationFrame(drawFrame);
+
+  fileEl.addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    audioEl.src = URL.createObjectURL(f);
+    audioEl.load();
+    playBtn.disabled = false;
+    beatTimes = []; rings = []; beatCount = 0; bpmEstimate = null;
+    statusEl.textContent = "Loaded: " + f.name;
+    playBtn.textContent = "Play";
+  });
+
+  playBtn.addEventListener("click", function () {
+    setupAudio();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (audioEl.paused) {
+      audioEl.play();
+      playBtn.textContent = "Pause";
+    } else {
+      audioEl.pause();
+      playBtn.textContent = "Play";
+    }
+  });
+
+  audioEl.addEventListener("ended", function () {
+    playBtn.textContent = "Play";
+    statusEl.textContent = "Finished · last BPM ~" + (bpmEstimate ? Math.round(bpmEstimate) : "?");
+  });
+})();
+</script>
+</body>
+</html>

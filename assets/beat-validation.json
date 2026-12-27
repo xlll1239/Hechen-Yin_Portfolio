@@ -1,0 +1,37 @@
+[
+  {
+    "target": 80,
+    "clean": 80.7,
+    "clean_err": 0.94,
+    "noisy": 80.7,
+    "noisy_err": 0.94
+  },
+  {
+    "target": 100,
+    "clean": 99.4,
+    "clean_err": 0.62,
+    "noisy": 99.4,
+    "noisy_err": 0.62
+  },
+  {
+    "target": 120,
+    "clean": 117.5,
+    "clean_err": 2.12,
+    "noisy": 117.5,
+    "noisy_err": 2.12
+  },
+  {
+    "target": 140,
+    "clean": 143.6,
+    "clean_err": 2.54,
+    "noisy": 143.6,
+    "noisy_err": 2.54
+  },
+  {
+    "target": 160,
+    "clean": 161.5,
+    "clean_err": 0.94,
+    "noisy": 161.5,
+    "noisy_err": 0.94
+  }
+]

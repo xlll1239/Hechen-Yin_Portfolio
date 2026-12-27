@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controllable Music Generation with MusicGen · Hechen Yin</title>
+  <link rel="stylesheet" href="css/style.css?v=3" />
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><a href="index.html" style="color: inherit;">Hechen Yin</a></div>
+      <nav class="links">
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="proj-hero">
+      <a class="backlink" href="index.html">← Back to projects</a>
+      <h1>Controllable Music Generation with MusicGen</h1>
+      <p class="one-liner">
+        Reproducing and measuring MusicGen's tempo and melody conditioning, plus an
+        image-and-parameter-conditioned music generator with a DSP tempo lock.
+      </p>
+      <p class="proj-meta">
+        <span><strong>Type:</strong> Independent project · Solo</span>
+        <span><strong>Stack:</strong> Python, PyTorch, HuggingFace Transformers, librosa, Gradio</span>
+        <span><strong>Runtime:</strong> Google Colab (T4)</span>
+      </p>
+
+      <div class="callout">
+        <strong>Preliminary work for my graduation thesis.</strong>
+        This project is the initial-stage exploration of my undergraduate thesis,
+        <em>Research on Multi-Condition Fusion and Conflict Resolution Methods for Audio Generation Models</em>
+        (面向音频生成模型的多条件融合与冲突消解方法研究). The thesis studies how a frozen MusicGen backbone can
+        follow multiple heterogeneous conditions — text, melody, structured attributes (BPM, emotion), and image —
+        through lightweight fusion adapters and adaptive condition weighting. This project explored image-conditioned
+        generation, explicit tempo control and quantitative evaluation end-to-end; its findings directly motivated
+        the thesis direction.
+      </div>
+    </div>
+
+    <h2 class="sec">Motivation &amp; system overview</h2>
+    <p>
+      MusicGen can generate music from text or a reference melody, but I wanted to know how reliable those
+      conditions are outside cherry-picked demos — and whether a more usable interface could be built around
+      them. The project has two connected parts: a <strong>reproduction and quantitative evaluation</strong>
+      of MusicGen-small / musicgen-melody, and an <strong>application</strong> that turns an image plus user
+      parameters (BPM, mood, genre, instruments) into a music request, with a signal-processing tempo lock
+      to enforce the requested BPM.
+    </p>
+<pre class="arch"> Image ──► BLIP captioner ──► prompt template (BPM · mood · genre · instruments)
+                                        │
+                                        ▼
+                             MusicGen-small (≈300M)
+                                        │
+                      generated audio ──┴──► DSP tempo-lock (librosa)
+                                        │
+                                        ▼
+                              Gradio UI + audio output
+
+ Evaluation loop: BPM (librosa.beat.beat_track) · chroma similarity (STFT + DTW) · RMS / duration</pre>
+
+    <h2 class="sec">Application: image + parameters</h2>
+    <div class="shots">
+      <figure class="shot">
+        <img src="assets/screenshot-2.png" alt="Parameter controls" />
+        <figcaption>Parameter controls: BPM, duration, mood, genre, instruments, tempo-lock.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/screenshot-3.png" alt="Generated audio and details" />
+        <figcaption>Generated audio with the composed prompt and detected BPM.</figcaption>
+      </figure>
+    </div>
+    <p>
+      <strong>Image understanding:</strong> a BLIP captioner converts the uploaded picture into a short scene
+      description (e.g. <em>"a girl with glasses holding a cup"</em>), used as the semantic anchor of the prompt.
+      <strong>Prompt composition:</strong> a deterministic template merges it with the user controls — BPM
+      (tempo words + numeric BPM), mood, genre, instruments, duration; the exact prompt is shown in the UI.
+      <strong>Generation:</strong> MusicGen-small (~300M parameters; 32 kHz EnCodec tokens, autoregressive
+      Transformer) via HuggingFace Transformers on a T4 GPU.
+    </p>
+    <p>
+      <strong>Tempo-lock (signal processing):</strong> beat tracking with the target BPM as the
+      <code>start_bpm</code> prior; the median inter-beat interval gives a second estimate; octave candidates
+      (×2, ÷2, ×1.5, ×2/3) are scored and the one closest to the target is chosen. Then a pitch-preserving
+      time-stretch applies <code>rate = target_BPM / estimated_BPM</code> (clamped to 0.7–1.4), and
+      estimate → stretch → re-estimate is repeated up to 3 passes until the error is below 2%.
+      Measured example: target 120 BPM → detected <strong>121.0 BPM</strong> (rate 0.992), 25 s of audio, CUDA.
+    </p>
+
+    <h2 class="sec">Reproduction &amp; quantitative evaluation</h2>
+    <p>
+      I reproduced <code>facebook/musicgen-small</code> (text-to-music) and
+      <code>facebook/musicgen-melody</code> (melody + text) on a free Colab T4, with 30-second mono 32 kHz
+      outputs. Prompts included "happy rock song with electric guitar and energetic drums, 120 bpm" and
+      "calm piano melody with soft strings, relaxing, 60 bpm"; the melody condition used a 64 s reference
+      audio with the prompt "a cheerful pop song following the given melody".
+    </p>
+    <p>
+      The evaluation script (<code>evaluate.py</code>) estimates tempo with <code>librosa.beat.beat_track</code>,
+      and measures melody similarity with a 12-dimensional <code>chroma_stft</code> (hop 512) plus DTW alignment
+      (<code>librosa.sequence.dtw</code>, cosine distance), averaged over the warping path. A first attempt with
+      mean-chroma cosine similarity gave 0.86–0.97 for all clips (no separation), so I switched to frame-wise
+      DTW similarity. Getting audiocraft to run on Python 3.13 also took some engineering: installing
+      <code>av&gt;=13</code>, installing audiocraft with <code>--no-deps</code>, adding compatible dependencies,
+      a minimal <code>xformers</code> stub, and patching a missing <code>__version__</code>.
+    </p>
+    <table class="dec">
+      <thead>
+        <tr><th>Check</th><th>Target</th><th>Measured</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tempo — prompt A ("happy rock, 120 bpm")</td><td>120 BPM</td><td><strong>117.45 BPM</strong> (2.1% error)</td></tr>
+        <tr><td>Tempo — prompt B ("calm piano, 60 bpm")</td><td>60 BPM</td><td><strong>60.09 BPM</strong> (0.15% error)</td></tr>
+        <tr><td>Melody similarity (DTW chroma cosine) — melody+text</td><td>—</td><td><strong>0.7687</strong></td></tr>
+        <tr><td>Melody similarity — text-only A / text-only B</td><td>—</td><td>0.7741 / 0.6647</td></tr>
+      </tbody>
+    </table>
+    <p><img src="assets/repro_metrics.png" alt="Tempo adherence and melody similarity charts" style="width:100%;border-radius:12px;border:1px solid var(--border);" /></p>
+    <div class="callout">
+      <strong>Finding:</strong> the 120/60 BPM prompts gave close tempo estimates (117.45 / 60.09 BPM), while
+      the melody-conditioned clip did not score higher than a text-only clip on the chroma metric. Possible
+      reasons: chroma guidance is a soft condition; the reference is a full mix whose chroma is diluted by
+      accompaniment; chroma captures pitch-class distribution more than melodic contour. This directly
+      motivates my thesis direction: multi-condition fusion with conflict-aware dynamic weighting.
+    </div>
+
+    <h2 class="sec">Additional measurements</h2>
+    <p><strong>Tempo control (80–160 BPM sweep, iterative tempo-lock):</strong></p>
+    <table class="dec">
+      <thead>
+        <tr><th>Target BPM</th><th>Final measured BPM</th><th>Error</th><th>Tempo-lock passes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>80</td><td>79.79</td><td>0.27%</td><td>0</td></tr>
+        <tr><td>100</td><td>100.00</td><td>0.00%</td><td>2</td></tr>
+        <tr><td>120</td><td>120.97</td><td>0.81%</td><td>0</td></tr>
+        <tr><td>140</td><td>138.89</td><td>0.79%</td><td>1</td></tr>
+        <tr><td>160</td><td>163.04</td><td>1.90%</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>Efficiency &amp; model size:</strong> on a free Colab T4, 10 s of audio took 13.90 s to generate
+      (RTF 1.390, peak 2.66 GB) and 20 s took 27.13 s (RTF 1.356, peak 2.95 GB). The loaded HuggingFace model
+      has 586.88 M parameters in total (MusicGen decoder + T5 text encoder + EnCodec components), 32 kHz output.
+      Three random seeds with the same 120 BPM prompt all estimated 120.97 BPM (0.81% error).
+    </p>
+
+    <h2 class="sec">Audio examples</h2>
+    <p>Text-only. Prompt: "happy rock song with electric guitar and energetic drums, 120 bpm"</p>
+    <audio controls src="assets/repro-output-text.wav" style="width:100%;"></audio>
+    <p style="margin-top:16px;">Melody + text. Prompt: "a cheerful pop song following the given melody"</p>
+    <audio controls src="assets/repro-output-melody.wav" style="width:100%;"></audio>
+    <p style="margin-top:16px;">Image + parameter output (25 s, target 120 BPM → detected 121.0 BPM):</p>
+    <audio controls src="assets/demo-audio.wav" style="width:100%;"></audio>
+
+    <h2 class="sec">Limitations &amp; next steps</h2>
+    <ul class="clean">
+      <li>The image enters through a caption bridge (image → text → prompt), which is interpretable but loses visual detail; next: direct visual conditioning (CLIP tokens projected into a conditioning adapter).</li>
+      <li>Tempo-lock is a post-processing stage; future work can explore timing control inside generation.</li>
+      <li>Multi-condition fusion and conflict-aware weighting with lightweight adapters and parameter-efficient fine-tuning is the graduation-thesis direction.</li>
+      <li>Evaluation could be extended with FAD, CLAP and more prompts/seeds.</li>
+    </ul>
+
+    <h2 class="sec">Code &amp; files</h2>
+    <p class="links">
+      <a href="https://github.com/xlll1239/Hechen-Yin_Portfolio/tree/main/image2music" target="_blank" rel="noopener">Image → Music app (GitHub)</a>
+      <a href="https://github.com/xlll1239/Hechen-Yin_Portfolio/tree/main/reproduction" target="_blank" rel="noopener">Reproduction &amp; evaluation (GitHub)</a>
+    </p>
+    <p style="color: var(--muted); font-size: 14px;">
+      The repository folders contain <code>app.py</code>, the reproduction notebook, <code>evaluate.py</code> and
+      <code>evaluation_results.json</code>.
+    </p>
+
+    <div style="height: 40px;"></div>
+  </div>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Hechen Yin · Built with plain HTML/CSS · Hosted on GitHub Pages</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+{
+  "model": "facebook/musicgen-small",
+  "params_M": 586.88,
+  "sample_rate": 32000,
+  "tempo_sweep": [
+    {
+      "target": 80,
+      "estimated": 79.79,
+      "error_pct": 0.27,
+      "lock_rate": 1.0,
+      "lock_iters": 0,
+      "locked_bpm": 79.79,
+      "locked_error_pct": 0.27,
+      "gen_time_s": 15.67,
+      "peak_mem_GB": 2.67
+    },
+    {
+      "target": 100,
+      "estimated": 89.29,
+      "error_pct": 10.71,
+      "lock_rate": 1.001,
+      "lock_iters": 2,
+      "locked_bpm": 100.0,
+      "locked_error_pct": 0.0,
+      "gen_time_s": 13.96,
+      "peak_mem_GB": 2.67
+    },
+    {
+      "target": 120,
+      "estimated": 120.97,
+      "error_pct": 0.81,
+      "lock_rate": 1.0,
+      "lock_iters": 0,
+      "locked_bpm": 120.97,
+      "locked_error_pct": 0.81,
+      "gen_time_s": 14.13,
+      "peak_mem_GB": 2.67
+    },
+    {
+      "target": 140,
+      "estimated": 144.23,
+      "error_pct": 3.02,
+      "lock_rate": 0.971,
+      "lock_iters": 1,
+      "locked_bpm": 138.89,
+      "locked_error_pct": 0.79,
+      "gen_time_s": 13.92,
+      "peak_mem_GB": 2.67
+    },
+    {
+      "target": 160,
+      "estimated": 163.04,
+      "error_pct": 1.9,
+      "lock_rate": 1.0,
+      "lock_iters": 0,
+      "locked_bpm": 163.04,
+      "locked_error_pct": 1.9,
+      "gen_time_s": 14.02,
+      "peak_mem_GB": 2.67
+    }
+  ],
+  "efficiency": [
+    {
+      "seconds": 10,
+      "gen_time_mean_s": 13.9,
+      "rtf": 1.39,
+      "peak_mem_GB": 2.66,
+      "out_len_s": 9.94
+    },
+    {
+      "seconds": 20,
+      "gen_time_mean_s": 27.13,
+      "rtf": 1.356,
+      "peak_mem_GB": 2.95,
+      "out_len_s": 19.94
+    }
+  ],
+  "seed_variance": [
+    {
+      "seed": 0,
+      "estimated_bpm": 120.97,
+      "error_pct": 0.81
+    },
+    {
+      "seed": 1,
+      "estimated_bpm": 120.97,
+      "error_pct": 0.81
+    },
+    {
+      "seed": 2,
+      "estimated_bpm": 120.97,
+      "error_pct": 0.81
+    }
+  ]
+}

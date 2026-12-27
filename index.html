@@ -35,12 +35,12 @@
 
         <!-- ===== Project card: copy this block to add a new project ===== -->
         <article class="card c1">
-          <div class="thumb g1">IMAGE → MUSIC</div>
-          <h3>Image → Music Generator</h3>
+          <div class="thumb g1">CONTROLLABLE MUSICGEN</div>
+          <h3>Controllable Music Generation with MusicGen</h3>
           <p>
-            An interactive web app that turns an image plus musical parameters
-            (tempo, mood, genre, instruments) into music, with an optional
-            tempo-lock stage that enforces the requested BPM.
+            Reproducing and evaluating MusicGen's tempo and melody conditioning, plus an
+            image-and-parameter-conditioned interface with an iterative DSP tempo-lock
+            (80–160 BPM sweep: final error ≤1.9%).
             <br><br>
             <em>Preliminary work for my graduation thesis on multi-condition music generation.</em>
           </p>
@@ -48,10 +48,10 @@
             <span class="tag">Python</span>
             <span class="tag">PyTorch</span>
             <span class="tag">MusicGen</span>
-            <span class="tag">Gradio</span>
-            <span class="tag">Preliminary thesis work</span>
+            <span class="tag">DSP</span>
+            <span class="tag">Evaluation</span>
           </div>
-          <a class="more" href="image-to-music.html">Read more →</a>
+          <a class="more" href="controllable-music-generation.html">Read more →</a>
         </article>
 
         <article class="card c4">
@@ -74,9 +74,9 @@
           <div class="thumb g5">FOREST → CITY</div>
           <h3>Forest → City (Music)</h3>
           <p>
-            An electroacoustic piece that moves from a forest to a logging site, a factory and a
-            city — then plays the journey backwards. Built in Logic Pro with custom Alchemy
-            instruments from recorded samples.
+            A 3:25 electroacoustic piece moving from forest to logging site, factory and city —
+            then reversing the journey. Technical focus: Logic Pro DAW workflow and custom
+            Alchemy instruments built from recorded samples, modulation, effects, automation and MIDI.
           </p>
           <div class="tags">
             <span class="tag">Music</span>
@@ -87,32 +87,18 @@
           <a class="more" href="forest-city.html">Listen &amp; read more →</a>
         </article>
 
-        <article class="card c2">
-          <div class="thumb g2">MUSICGEN · REPRO</div>
-          <h3>MusicGen Reproduction &amp; Evaluation</h3>
-          <p>
-            I re-ran MusicGen-small on a free GPU and checked whether its tempo and melody
-            conditions actually hold up. Tempo does; melody was less convincing than the demos.
-          </p>
-          <div class="tags">
-            <span class="tag">Python</span>
-            <span class="tag">librosa</span>
-            <span class="tag">Evaluation</span>
-          </div>
-          <a class="more" href="musicgen-reproduction.html">Read more →</a>
-        </article>
-
         <article class="card c3">
           <div class="thumb g3">BEAT VISUALIZER</div>
           <h3>Beat-Driven Music Visualizer</h3>
           <p>
-            A small audio-reactive animation built from STFT spectrum bars, librosa beat tracking
-            and Pillow drawing — no generative image model.
+            Offline DSP pipeline (STFT spectrum bars, onset/beat tracking, Pillow rendering) with
+            synthetic click-track validation (80–160 BPM) and a real-time Web Audio / Canvas version.
           </p>
           <div class="tags">
             <span class="tag">Python</span>
             <span class="tag">librosa</span>
             <span class="tag">DSP</span>
+            <span class="tag">Web Audio</span>
             <span class="tag">Visualization</span>
           </div>
           <a class="more" href="beat-visualizer.html">Read more →</a>
@@ -146,7 +132,7 @@
       </p>
       <p style="color: var(--muted); max-width: 760px;">
         My graduation thesis focuses on <strong>multi-condition fusion and conflict resolution
-        for audio generation models</strong>; the Image → Music project above is its
+        for audio generation models</strong>; the Controllable Music Generation project above is the
         preliminary exploration.
       </p>
     </div>

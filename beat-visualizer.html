@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beat-Driven Music Visualizer · Hechen Yin</title>
+  <title>Beat-Driven Audio Visualizer · Hechen Yin</title>
   <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
@@ -20,24 +20,17 @@
   <div class="container">
     <div class="proj-hero">
       <a class="backlink" href="index.html">← Back to projects</a>
-      <h1>Beat-Driven Music Visualizer</h1>
+      <h1>Beat-Driven Audio Visualizer</h1>
       <p class="one-liner">
-        A small audio-reactive animation made from scratch with STFT spectrum bars, librosa beat
-        tracking and a bit of Pillow drawing. No generative image model — every pixel is computed
-        from the audio signal.
+        An audio-reactive visual built from signal processing — STFT spectrum bars, onset and beat
+        tracking, and programmatic rendering — plus a real-time Web Audio implementation and a
+        quantitative beat-tracker validation.
       </p>
       <p class="proj-meta">
         <span><strong>Type:</strong> Personal project · Solo</span>
-        <span><strong>Tools:</strong> Python, librosa, numpy, Pillow, matplotlib</span>
+        <span><strong>Stack:</strong> Python, librosa, NumPy, Pillow, matplotlib; Web Audio API, Canvas 2D</span>
       </p>
     </div>
-
-    <h2 class="sec">Why I made it</h2>
-    <p>
-      I wanted a small project where the link between sound and image is explicit and inspectable.
-      Most of my other work is on generative music models, so this was also a chance to spend some
-      time on the signal-processing side: STFT, onset detection, beat tracking.
-    </p>
 
     <h2 class="sec">Watch and listen</h2>
     <div class="media-pair">
@@ -51,45 +44,68 @@
           Press play and watch the rings — they expand on the detected beats.
         </p>
         <audio controls src="assets/beat-demo-audio.wav" style="width:100%;"></audio>
-        <p style="color:var(--muted);font-size:14px;">
-          GIF frame rate: 12 fps, audio: 32 kHz mono, 10 s.
-        </p>
+        <p style="color:var(--muted);font-size:14px;">GIF: 12 fps, 420×420. Audio: 32 kHz mono, 10 s.</p>
+        <p><a href="assets/web-visualizer.html" target="_blank" rel="noopener"><strong>Open the real-time Web Audio visualizer →</strong></a></p>
       </div>
     </div>
 
-    <h2 class="sec">How it works</h2>
+    <h2 class="sec">Offline pipeline (Python)</h2>
     <ul class="clean">
-      <li><strong>Radial spectrum bars.</strong> An STFT is split into 56 log-spaced bands between 40 Hz and 8 kHz. Each band becomes one line; its length is the band energy (square-root compressed and normalised). Colour runs from blue at low bands to pink at high bands.</li>
-      <li><strong>Centre pulse.</strong> The mean energy of the 40–200 Hz range sets the radius of the centre disc.</li>
-      <li><strong>Beat rings.</strong> librosa computes an onset-strength envelope and tracks beats. Each detected beat starts an expanding ring that fades out over about half a second.</li>
+      <li><strong>Audio features:</strong> mono audio at 22.05 kHz; STFT with <code>n_fft=2048</code>, <code>hop_length=512</code>. 56 log-spaced frequency bands (40 Hz–8 kHz); band energy square-root compressed and normalised by the 99.5th percentile.</li>
+      <li><strong>Radial spectrum:</strong> 56 bars around a circle; bar length scales with band energy (0.08–1.0 × 0.24 W); colour interpolates blue → pink from low to high bands.</li>
+      <li><strong>Centre pulse:</strong> mean energy of the 40–200 Hz range sets the radius of the centre disc.</li>
+      <li><strong>Beat rings:</strong> <code>librosa.onset.onset_strength</code> → <code>librosa.beat.beat_track</code>; each detected beat spawns a ring that expands and fades over 0.55 s.</li>
+      <li><strong>Rendering:</strong> Pillow draws frames at 2× (840×840), downsampled with LANCZOS to 420×420; 12 fps, 10 s → 120-frame GIF; a matplotlib analysis figure shows waveform, onset-strength envelope with beats, and spectrogram.</li>
     </ul>
     <p>
-      Frames are drawn at 2× resolution with Pillow and downsampled for a bit of antialiasing, then
-      saved as a GIF with the matching frame delay. A 10-second clip takes a few seconds to render on CPU.
+      On a 10-second excerpt of a MusicGen output (text prompt requesting 120 BPM), the beat tracker detected
+      <strong>117.5 BPM</strong> and <strong>14 beats</strong>.
     </p>
-
-    <h2 class="sec">Beat analysis</h2>
-    <p>
+    <p style="text-align:center;">
       <img src="assets/beat-analysis.png" alt="Waveform, onset envelope with detected beats, and spectrogram"
-           style="width:100%;border-radius:12px;border:1px solid var(--border);" />
-    </p>
-    <p>
-      On this excerpt the tracker found 117.5 BPM and 14 beats in 10 seconds — close to the 120 BPM
-      that was asked for in the text prompt.
+           style="width:100%;max-width:820px;border-radius:12px;border:1px solid var(--border);" />
     </p>
 
-    <h2 class="sec">Limitations and next steps</h2>
+    <h2 class="sec">Beat-tracker validation</h2>
+    <p>
+      To check the beat/onset analysis, I generated synthetic click tracks (1 kHz decaying clicks, 12 s) at
+      80, 100, 120, 140 and 160 BPM — clean and with white noise at SNR 10 dB — and compared
+      <code>librosa.beat.beat_track</code>'s estimate with the ground-truth tempo.
+    </p>
+    <table class="dec">
+      <thead>
+        <tr><th>Target BPM</th><th>80</th><th>100</th><th>120</th><th>140</th><th>160</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Estimated (clean)</td><td>80.7</td><td>99.4</td><td>117.5</td><td>143.6</td><td>161.5</td></tr>
+        <tr><td>Error (clean)</td><td>0.9%</td><td>0.6%</td><td>2.1%</td><td>2.5%</td><td>0.9%</td></tr>
+        <tr><td>Error (noisy, SNR 10 dB)</td><td>0.9%</td><td>0.6%</td><td>2.1%</td><td>2.5%</td><td>0.9%</td></tr>
+      </tbody>
+    </table>
+    <p style="text-align:center;">
+      <img src="assets/beat-validation.png" alt="Beat tracker validation on synthetic click tracks"
+           style="width:100%;max-width:640px;border-radius:12px;border:1px solid var(--border);" />
+    </p>
+
+    <h2 class="sec">Real-time browser implementation (Web Audio API + Canvas)</h2>
     <ul class="clean">
-      <li>It is an offline script that outputs a GIF. A real-time version would need a different renderer.</li>
-      <li>The sync is at beat / section level only — individual notes are not matched to visual events.</li>
-      <li>Next I would map chroma to hue, export an MP4 with the original audio, and try it on more varied material (ambient, percussion, speech).</li>
+      <li><strong>Audio graph:</strong> <code>&lt;audio&gt;</code> → <code>MediaElementAudioSourceNode</code> → <code>AnalyserNode</code> (<code>fftSize=2048</code>, smoothing 0.8) → destination.</li>
+      <li><strong>Rendering loop:</strong> <code>requestAnimationFrame</code> reads 1024 frequency bins, maps them to 56 log-spaced bands (40 Hz–8 kHz) and draws radial bars on Canvas 2D, scaled to the device pixel ratio.</li>
+      <li><strong>Beat detection in the browser:</strong> spectral flux with an adaptive threshold (EMA baseline) and 250 ms cooldown; each beat triggers a ring, and BPM is estimated from the median of recent inter-beat intervals — shown live in the UI.</li>
+      <li><strong>Self-contained:</strong> one HTML file, no external libraries; file input + play/pause; runs entirely client-side. <a href="assets/web-visualizer.html" target="_blank" rel="noopener">Open it here</a> and load any audio file.</li>
+    </ul>
+
+    <h2 class="sec">Limitations &amp; next steps</h2>
+    <ul class="clean">
+      <li>The offline implementation is a GIF renderer, not real-time; the Web Audio version covers real-time playback in the browser.</li>
+      <li>Sync is at beat / section level only — individual notes are not matched to visual events.</li>
+      <li>Next: microphone input, mapping chroma to hue, note-level synchronisation, and MP4 export with the original audio.</li>
     </ul>
 
     <h2 class="sec">Code</h2>
     <p class="links">
-      <a href="https://github.com/xlll1239/Hechen-Yin_Portfolio/tree/main/beat-visualizer" target="_blank" rel="noopener">
-        visualize.py and outputs (GitHub)
-      </a>
+      <a href="https://github.com/xlll1239/Hechen-Yin_Portfolio/tree/main/beat-visualizer" target="_blank" rel="noopener">visualize.py and outputs (GitHub)</a>
+      <a href="assets/web-visualizer.html" target="_blank" rel="noopener">web-visualizer.html</a>
     </p>
 
     <div style="height: 40px;"></div>

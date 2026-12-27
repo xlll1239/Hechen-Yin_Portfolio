@@ -22,13 +22,13 @@
       <a class="backlink" href="index.html">← Back to projects</a>
       <h1>Forest → City</h1>
       <p class="one-liner">
-        A short electroacoustic piece that travels from a forest to a logging site, a factory
-        and a city — and then plays the journey backwards.
+        A 3:25 electroacoustic piece that travels from a forest to a logging site, a factory and a
+        city — then plays the journey backwards. Built in Logic Pro with custom Alchemy instruments.
       </p>
       <p class="proj-meta">
-        <span><strong>Type:</strong> Electroacoustic / soundscape composition</span>
+        <span><strong>Type:</strong> Electroacoustic / sound design</span>
+        <span><strong>Tools:</strong> Logic Pro, Alchemy, MIDI, automation, EQ / Delay / Reverb / Distortion</span>
         <span><strong>Length:</strong> 3:25</span>
-        <span><strong>Tools:</strong> Logic Pro, Alchemy</span>
       </p>
     </div>
 
@@ -48,58 +48,58 @@
     <p>
       I wanted it to feel like a memory of something quiet getting further away. The environmental
       point is there, but I tried not to make it a slogan — most of the argument is carried by the
-      contrast between the sections and by the energy curve. It starts low, climbs steadily to the
-      city, and falls quickly at the end.
+      contrast between the sections and by the energy curve.
     </p>
 
-    <h2 class="sec">How the sections sound</h2>
+    <h2 class="sec">Sound design &amp; structure</h2>
     <ul class="clean">
-      <li>
-        <strong>Forest</strong> — bird calls and small forest sounds, kept spacious so it feels
-        like being there. It ends with bird calls that get higher and sharper, pushing into the
-        next part.
-      </li>
-      <li>
-        <strong>Logging site</strong> — sawing and chainsaw samples, deliberately harsh. Irregular
-        drum patterns (inspired by African percussion) make the work feel busy but disordered,
-        with footsteps and a falling tree for realism. A hammer-like synth at the end leads into
-        the factory.
-      </li>
-      <li>
-        <strong>Factory</strong> — machine recordings that grow from early textile machines to
-        large heavy-industry machines, so the sound gets bigger and rougher. Repeated machine hum
-        and metallic percussion, more regular than the previous section: the work is organised
-        now, but monotonous.
-      </li>
-      <li>
-        <strong>City</strong> — opens with a train whistle. Traffic forms the background; typing
-        sounds suggest office work. A sharp percussion instrument was built by sampling a cash
-        register and a service bell. Brass (close to a car horn) and rock electric guitar add to
-        the noise — instruments that belong to modern jazz and rock as well.
-      </li>
-      <li>
-        <strong>Ending</strong> — machines, drums and city sounds are reversed one by one, with
-        bird calls coming back as the energy falls away. It closes on the wish to go back to the
-        quiet of the first section.
-      </li>
+      <li><strong>Forest → logging:</strong> spacious bird calls and small forest sounds; sawing and chainsaw samples (deliberately harsh) with irregular percussion, footsteps and a falling tree; a hammer-like synth leads into the factory.</li>
+      <li><strong>Factory → city:</strong> machine recordings growing from early textile machines to heavy-industry machines, with repeated hum and metallic percussion; a train whistle opens the city, with traffic, typing sounds, a sharp percussion built from sampled cash-register / service-bell sounds, brass and rock electric guitar.</li>
+      <li><strong>Ending:</strong> machines, drums and city sounds reversed one by one, with bird calls returning as the energy falls.</li>
     </ul>
 
-    <h2 class="sec">How it was made</h2>
+    <h2 class="sec">Alchemy instrument design</h2>
+    <ul class="clean">
+      <li><strong>Samples → instruments:</strong> recorded sounds (bird calls, sawing, footsteps, chainsaw, machines, cash register / bell) were imported into Logic Pro's Alchemy as custom sample-based instruments and mapped across keyboard zones; one played note can trigger combinations of samples (MIDI mapping).</li>
+      <li><strong>Modulation &amp; synthesis:</strong> LFOs, filters and envelopes (ADSR) shape the samples; additional oscillator / source layers are used alongside the sampler.</li>
+      <li><strong>Effects:</strong> EQ, Delay, Reverb / Space Designer and Distortion are used on the instruments / tracks to shape timbre and space.</li>
+    </ul>
+
+    <h2 class="sec">DAW workflow &amp; signal flow</h2>
+<pre class="arch">Field samples (bird, saw, footsteps, machines…)
+        │
+        ▼
+Alchemy: sample zones + oscillators + LFO / filter / ADSR
+        │
+        ▼
+Insert FX: EQ · Delay · Reverb (Space Designer) · Distortion
+        │
+        ▼
+Track automation (volume / pan / FX) + MIDI mapping
+        │
+        ▼
+Logic Pro mixer → stereo out (3:25, 48 kHz)</pre>
     <p>
-      Most of the sounds are custom instruments made in Logic Pro's Alchemy: recorded samples
-      (bird calls, sawing, footsteps, chainsaw, machines) are mapped to keys and shaped with
-      modulation (LFO, filters, envelopes), EQ, delay, reverb and distortion. I also used
-      automation for volume, pan and effects, and MIDI mapping so one played note could trigger
-      combinations of samples. The forest relies on lighter, natural textures; the later sections
-      add more synthetic and distorted layers.
+      In Logic Pro the project combines MIDI tracks that drive Alchemy instruments, audio tracks for
+      recorded samples, insert effects on tracks (EQ, delay, reverb, distortion), and automation lanes
+      for volume, pan and effect parameters.
     </p>
 
-    <h2 class="sec">What I'd change</h2>
-    <p>
-      A few of the samples are still fairly recognisable as samples, and some transitions lean
-      heavily on volume and energy rather than sound design. If I came back to it, I would spend
-      more time on the factory-to-city transition and let the ending breathe a little longer.
+    <h2 class="sec">Loudness envelope</h2>
+    <p style="text-align:center;">
+      <img src="assets/forest-city-energy.png" alt="Forest to City loudness envelope"
+           style="width:100%;max-width:820px;border-radius:12px;border:1px solid var(--border);" />
     </p>
+    <p style="color: var(--muted); font-size: 14px; text-align:center;">
+      Measured RMS loudness envelope of the 3:25 piece (1-second windows; 48 kHz stereo source).
+    </p>
+
+    <div class="callout">
+      <strong>Why it is in this portfolio:</strong> it shows hands-on DAW workflow (Logic Pro),
+      sample-based instrument design in Alchemy, MIDI mapping, effect chains and automation — the
+      production / engineering side of music technology. It is included as optional creative work
+      alongside the technical projects, not as a replacement for them.
+    </div>
 
     <h2 class="sec">Background reading</h2>
     <p style="color: var(--muted); font-size: 14px;">
